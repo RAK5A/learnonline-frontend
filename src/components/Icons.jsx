@@ -1,0 +1,66 @@
+// Simple line icons drawn with SVG. They take the text color (currentColor),
+// so a className like "size-6 text-blue-600" sets both size and color.
+
+function Icon({ className = 'size-5', children }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+
+export function BookIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M4 19.5V5a2 2 0 012-2h14v16H6a2 2 0 00-2 2.5z" /><path d="M4 19.5A2.5 2.5 0 006.5 22H20" />
+    </Icon>
+  )
+}
+
+export function QuizIcon(props) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5" /><path d="M12 17h.01" />
+    </Icon>
+  )
+}
+
+export function CheckCircleIcon(props) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" />
+    </Icon>
+  )
+}
+
+export function ClockIcon(props) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+    </Icon>
+  )
+}
+
+export function SearchIcon(props) {
+  return (
+    <Icon {...props}>
+      <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+    </Icon>
+  )
+}
+
+export function InboxIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 13h5l1.5 3h5L16 13h5" /><path d="M5.5 5h13L21 13v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6z" />
+    </Icon>
+  )
+}
+
+export function WrenchIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
+    </Icon>
+  )
+}

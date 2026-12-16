@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Inter for English, Kantumruy Pro for Khmer (both loaded in index.html) */
+@theme {
+  --font-sans: "Inter", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+}
