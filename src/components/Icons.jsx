@@ -57,6 +57,30 @@ export function InboxIcon(props) {
   )
 }
 
+export function TrophyIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z" /><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3" />
+    </Icon>
+  )
+}
+
+export function ListIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </Icon>
+  )
+}
+
+export function ChevronDownIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </Icon>
+  )
+}
+
 export function WrenchIcon(props) {
   return (
     <Icon {...props}>

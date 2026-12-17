@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* "prose" classes: nice default styling for lesson text (headings, lists, tables...) */
+@plugin "@tailwindcss/typography";
 
 /* Inter for English, Kantumruy Pro for Khmer (both loaded in index.html) */
 @theme {
