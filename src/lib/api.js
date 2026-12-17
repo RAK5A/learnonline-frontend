@@ -4,6 +4,17 @@ import axios from 'axios'
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api'
 // The Django admin lives next to the API: http://127.0.0.1:8000/admin/
 export const ADMIN_URL = API_URL.replace(/\/api\/?$/, '/admin/')
+// The Django server's address without /api, e.g. http://127.0.0.1:8000
+const SERVER_URL = API_URL.replace(/\/api\/?$/, '')
+
+/**
+ * Turn a picture address from Django, like /media/covers/cpu.jpg, into a full
+ * address the browser can load. Full web links (https://...) are left as they are.
+ */
+export function mediaUrl(path) {
+  if (!path) return null
+  return path.startsWith('/media/') ? SERVER_URL + path : path
+}
 
 // ---------- Token storage ----------
 // access: short-lived (1 hour), sent with every request.
