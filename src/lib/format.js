@@ -8,6 +8,12 @@ export function plural(count, word, many = `${word}s`) {
   return `${count} ${count === 1 ? word : many}`
 }
 
+/** A course's review state: 'draft', 'changes' (sent back by the Admin), 'pending' or 'published'. */
+export function statusKey(course) {
+  if (course.status === 'draft' && course.review_note) return 'changes'
+  return course.status
+}
+
 /** percent(3, 4) -> 75 */
 export function percent(score, total) {
   return total ? Math.round((100 * score) / total) : 0

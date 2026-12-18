@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import CourseCover from '../../components/CourseCover'
+import { StatusBadge } from '../../components/CourseStatus'
 import { ErrorBox, Spinner } from '../../components/Feedback'
 import {
   ArrowDownIcon, ArrowUpIcon, EyeIcon, ImageIcon, PencilIcon, PlusIcon, QuizIcon, TrashIcon, UsersIcon,
 } from '../../components/Icons'
 import api, { getErrorMessage } from '../../lib/api'
-import { plural } from '../../lib/format'
+import { formatDate, plural, statusKey } from '../../lib/format'
 import {
   cardClass, dangerButton, groupCurriculum, iconButton, inputClass, labelClass, primaryButton, secondaryButton,
 } from '../../lib/ui'
@@ -32,7 +34,7 @@ export default function CourseEditor() {
   )
 }
 
-// ---------- Details, cover and publish switch ----------
+// ---------- Details, cover and review status ----------
 
 function Details({ initial }) {
   const categories = useFetch('/categories/')
@@ -81,36 +83,12 @@ function Details({ initial }) {
         <Link to={`/instructor/courses/${course.id}/students`} className={secondaryButton}>
           <UsersIcon /> {plural(course.student_count, 'student')}
         </Link>
-        {course.is_published && (
+        {course.status === 'published' && (
           <Link to={`/courses/${course.id}`} className={secondaryButton}><EyeIcon /> Public page</Link>
         )}
       </div>
 
-      {/* Publish switch */}
-      <div className={`mt-6 flex flex-wrap items-center gap-4 rounded-2xl p-5 ring-1 ${
-        course.is_published ? 'bg-emerald-50 ring-emerald-200' : 'bg-amber-50 ring-amber-200'
-      }`}>
-        <div className="flex-1">
-          <p className={`font-bold ${course.is_published ? 'text-emerald-800' : 'text-amber-800'}`}>
-            {course.is_published ? 'Published' : 'Draft'}
-          </p>
-          <p className={`text-sm ${course.is_published ? 'text-emerald-700' : 'text-amber-700'}`}>
-            {course.is_published
-              ? 'Everyone can find this course in the catalog.'
-              : 'Only you can see this course. Publish it when it is ready.'}
-          </p>
-        </div>
-        <button
-          role="switch"
-          aria-checked={course.is_published}
-          onClick={() => patch({ is_published: !course.is_published }, 'publish')}
-          disabled={busy === 'publish'}
-          className={`relative h-8 w-14 rounded-full transition ${course.is_published ? 'bg-emerald-500' : 'bg-slate-300'}`}
-        >
-          <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all ${course.is_published ? 'left-7' : 'left-1'}`} />
-          <span className="sr-only">Published</span>
-        </button>
-      </div>
+      <StatusBox course={course} onChange={setCourse} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_18rem]">
         <form onSubmit={save} className={`${cardClass} space-y-4`}>
@@ -153,6 +131,91 @@ function Details({ initial }) {
         </div>
       </div>
     </>
+  )
+}
+
+// ---------- Review status: submit, withdraw, unpublish ----------
+
+function StatusBox({ course, onChange }) {
+  const { user } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false)
+  const isAdmin = user.role === 'admin' // the Admin's own courses publish without review
+
+  async function run(action) {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await api.post(`/instructor/courses/${course.id}/status/`, { action })
+      onChange(res.data)
+      setConfirmUnpublish(false)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const key = statusKey(course)
+  const box = {
+    draft: {
+      color: 'bg-slate-50 ring-slate-200', title: 'text-slate-900', text: 'text-slate-600',
+      heading: 'Draft',
+      body: isAdmin
+        ? 'Only you can see this course. Publish it when it is ready.'
+        : 'Only you can see this course. When it is ready, send it to the Admin for review.',
+      button: { label: isAdmin ? 'Publish' : 'Submit for review', action: 'submit', primary: true },
+    },
+    changes: {
+      color: 'bg-amber-50 ring-amber-200', title: 'text-amber-900', text: 'text-amber-800',
+      heading: 'Changes requested',
+      body: 'The Admin sent this course back. Fix the points below, then submit it again.',
+      button: { label: 'Submit again', action: 'submit', primary: true },
+    },
+    pending: {
+      color: 'bg-sky-50 ring-sky-200', title: 'text-sky-900', text: 'text-sky-800',
+      heading: 'Waiting for review',
+      body: `Sent on ${course.submitted_at ? formatDate(course.submitted_at) : 'an earlier day'}. You can keep editing; the Admin reviews the course as it is when they open it.`,
+      button: { label: 'Withdraw', action: 'withdraw' },
+    },
+    published: {
+      color: 'bg-emerald-50 ring-emerald-200', title: 'text-emerald-900', text: 'text-emerald-800',
+      heading: 'Published',
+      body: 'Everyone can find this course in the catalog. Your edits go live straight away.',
+      button: { label: 'Unpublish', action: 'unpublish' },
+    },
+  }[key]
+
+  return (
+    <div className={`mt-6 rounded-2xl p-5 ring-1 ${box.color}`}>
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className={`flex items-center gap-2 font-bold ${box.title}`}>{box.heading} <StatusBadge course={course} /></p>
+          <p className={`mt-0.5 text-sm ${box.text}`}>{box.body}</p>
+        </div>
+        <button
+          onClick={() => (box.button.action === 'unpublish' ? setConfirmUnpublish(true) : run(box.button.action))}
+          disabled={busy}
+          className={box.button.primary ? primaryButton : secondaryButton}
+        >
+          {busy ? 'Working…' : box.button.label}
+        </button>
+      </div>
+      {key === 'changes' && (
+        <blockquote className="mt-4 whitespace-pre-line rounded-xl bg-white p-4 text-sm text-slate-800 ring-1 ring-amber-200">
+          {course.review_note}
+        </blockquote>
+      )}
+      {error && <p className="mt-3 text-sm font-medium text-rose-600">{error}</p>}
+
+      {confirmUnpublish && (
+        <ConfirmDialog title="Unpublish this course?" confirmLabel="Unpublish" busy={busy} onConfirm={() => run('unpublish')} onCancel={() => setConfirmUnpublish(false)}>
+          It disappears from the catalog. Students who already enrolled keep access.
+          {!isAdmin && ' To publish it again, the Admin has to review it again.'}
+        </ConfirmDialog>
+      )}
+    </div>
   )
 }
 

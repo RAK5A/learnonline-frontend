@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth, homeForRole } from '../auth/AuthContext'
 import CourseCard from '../components/CourseCard'
 import { EmptyState, ErrorBox, Spinner } from '../components/Feedback'
-import { BookIcon, CheckCircleIcon, QuizIcon } from '../components/Icons'
+import { BookIcon, CheckCircleIcon, QuizIcon, TrophyIcon } from '../components/Icons'
 import useFetch from '../lib/useFetch'
 
 const FEATURES = [
@@ -14,6 +14,7 @@ const FEATURES = [
 export default function Home() {
   const { user } = useAuth()
   const courses = useFetch('/courses/')
+  const featured = useFetch('/courses/?featured=true') // picked by the Admin
   const categories = useFetch('/categories/')
 
   return (
@@ -72,6 +73,22 @@ export default function Home() {
                 {c.name}
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Featured courses (only shown when the Admin has featured some) */}
+      {featured.data?.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 pt-16">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600"><TrophyIcon /></span>
+            <div>
+              <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Featured courses</h2>
+              <p className="text-slate-500">Hand-picked by our team.</p>
+            </div>
+          </div>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.data.slice(0, 3).map((course) => <CourseCard key={course.id} course={course} />)}
           </div>
         </section>
       )}

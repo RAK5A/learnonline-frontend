@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import CourseCover from '../../components/CourseCover'
+import { StatusBadge } from '../../components/CourseStatus'
 import { EmptyState, ErrorBox, Spinner } from '../../components/Feedback'
 import { BookIcon, PlusIcon, UsersIcon } from '../../components/Icons'
 import api, { getErrorMessage } from '../../lib/api'
@@ -19,7 +20,7 @@ export default function InstructorDashboard() {
   if (error) return <ErrorBox message={error} onRetry={reload} />
 
   const totalStudents = courses.reduce((sum, c) => sum + c.student_count, 0)
-  const published = courses.filter((c) => c.is_published).length
+  const published = courses.filter((c) => c.status === 'published').length
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
@@ -49,11 +50,7 @@ export default function InstructorDashboard() {
             <div key={course.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
               <div className="relative">
                 <CourseCover course={{ ...course, category: { name: course.category_name } }} />
-                <span className={`absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                  course.is_published ? 'bg-emerald-500 text-white' : 'bg-slate-800/80 text-white'
-                }`}>
-                  {course.is_published ? 'Published' : 'Draft'}
-                </span>
+                <StatusBadge course={course} className="absolute right-3 top-3 shadow" />
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="font-bold text-slate-900">{course.title}</h2>
@@ -121,7 +118,7 @@ function NewCourseForm({ onCancel }) {
         <button disabled={busy} className={primaryButton}>{busy ? 'Creating…' : 'Create draft'}</button>
         <button type="button" onClick={onCancel} className={secondaryButton}>Cancel</button>
       </div>
-      <p className="text-xs text-slate-500">New courses start as drafts. Students only see them after you publish.</p>
+      <p className="text-xs text-slate-500">New courses start as drafts. When it is ready, submit it for review; students see it once the Admin approves.</p>
     </form>
   )
 }
