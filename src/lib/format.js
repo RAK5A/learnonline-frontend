@@ -1,8 +1,11 @@
 // Small text helpers shared by many pages.
 
-/** plural(1, 'lesson') -> "1 lesson", plural(5, 'lesson') -> "5 lessons" */
-export function plural(count, word) {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
+/**
+ * plural(1, 'lesson') -> "1 lesson", plural(5, 'lesson') -> "5 lessons"
+ * For irregular words, give the plural: plural(2, 'quiz', 'quizzes') -> "2 quizzes"
+ */
+export function plural(count, word, many = `${word}s`) {
+  return `${count} ${count === 1 ? word : many}`
 }
 
 /** percent(3, 4) -> 75 */

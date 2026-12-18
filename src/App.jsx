@@ -5,16 +5,29 @@ import { Spinner } from './components/Feedback'
 import Layout from './components/Layout'
 import { Login, Register } from './pages/AuthPages'
 import Catalog from './pages/Catalog'
-import ComingSoon from './pages/ComingSoon'
 import CourseDetail from './pages/CourseDetail'
 import Home from './pages/Home'
+import CourseEditor from './pages/instructor/CourseEditor'
+import CourseStudents from './pages/instructor/CourseStudents'
+import InstructorDashboard from './pages/instructor/InstructorDashboard'
+import QuizBuilder from './pages/instructor/QuizBuilder'
 import MyLearning from './pages/MyLearning'
 import NotFound from './pages/NotFound'
 import QuizPage from './pages/QuizPage'
 
-// Loaded only when first opened: the player brings the Markdown and code-color
+// Loaded only when first opened: these bring the Markdown and code-color
 // libraries, which visitors browsing the catalog never need.
 const CoursePlayer = lazy(() => import('./pages/CoursePlayer'))
+const LessonEditor = lazy(() => import('./pages/instructor/LessonEditor'))
+
+/** Only these roles may open the page; the lazy pages also get a spinner while loading. */
+function Only({ roles, children }) {
+  return (
+    <ProtectedRoute roles={roles}>
+      <Suspense fallback={<Spinner />}>{children}</Suspense>
+    </ProtectedRoute>
+  )
+}
 
 const STUDENT = ['student']
 const INSTRUCTOR = ['instructor', 'admin']
@@ -31,19 +44,16 @@ export default function App() {
         <Route path="/register" element={<Register />} />
 
         {/* Students */}
-        <Route path="/my-learning" element={<ProtectedRoute roles={STUDENT}><MyLearning /></ProtectedRoute>} />
-        <Route
-          path="/learn/:courseId"
-          element={
-            <ProtectedRoute roles={STUDENT}>
-              <Suspense fallback={<Spinner />}><CoursePlayer /></Suspense>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/learn/:courseId/quiz/:lessonId" element={<ProtectedRoute roles={STUDENT}><QuizPage /></ProtectedRoute>} />
+        <Route path="/my-learning" element={<Only roles={STUDENT}><MyLearning /></Only>} />
+        <Route path="/learn/:courseId" element={<Only roles={STUDENT}><CoursePlayer /></Only>} />
+        <Route path="/learn/:courseId/quiz/:lessonId" element={<Only roles={STUDENT}><QuizPage /></Only>} />
 
-        {/* Instructors and the Admin (Phase 5) */}
-        <Route path="/instructor" element={<ProtectedRoute roles={INSTRUCTOR}><ComingSoon title="Instructor dashboard" phase={5} /></ProtectedRoute>} />
+        {/* Instructors and the Admin */}
+        <Route path="/instructor" element={<Only roles={INSTRUCTOR}><InstructorDashboard /></Only>} />
+        <Route path="/instructor/courses/:id" element={<Only roles={INSTRUCTOR}><CourseEditor /></Only>} />
+        <Route path="/instructor/courses/:id/students" element={<Only roles={INSTRUCTOR}><CourseStudents /></Only>} />
+        <Route path="/instructor/courses/:id/lessons/:lessonId" element={<Only roles={INSTRUCTOR}><LessonEditor /></Only>} />
+        <Route path="/instructor/courses/:id/lessons/:lessonId/quiz" element={<Only roles={INSTRUCTOR}><QuizBuilder /></Only>} />
 
         {/* Anything else: never a blank page */}
         <Route path="*" element={<NotFound />} />
