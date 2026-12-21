@@ -24,6 +24,7 @@ export default function Navbar() {
   const links = [{ to: '/courses', label: 'Courses' }]
   if (user?.role === 'student') links.push({ to: '/my-learning', label: 'My learning' })
   if (user?.role === 'instructor' || user?.role === 'admin') links.push({ to: '/instructor', label: 'Instructor' })
+  if (user?.role === 'admin') links.push({ to: '/admin-panel', label: 'Admin panel' })
 
   function handleLogout() {
     logout()
@@ -49,8 +50,8 @@ export default function Navbar() {
             <NavLink key={link.to} to={link.to} className={navClass}>{link.label}</NavLink>
           ))}
           {user?.role === 'admin' && (
-            <a href={ADMIN_URL} target="_blank" rel="noreferrer" className={navClass({ isActive: false })}>
-              Admin panel ↗
+            <a href={ADMIN_URL} target="_blank" rel="noreferrer" className={navClass({ isActive: false })} title="Django's built-in admin (backup)">
+              Django admin ↗
             </a>
           )}
         </div>
@@ -103,7 +104,7 @@ export default function Navbar() {
           ))}
           {user?.role === 'admin' && (
             <a href={ADMIN_URL} target="_blank" rel="noreferrer" className={`block ${navClass({ isActive: false })}`}>
-              Admin panel ↗
+              Django admin ↗
             </a>
           )}
           <div className="border-t border-slate-100 pt-2">

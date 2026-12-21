@@ -5,6 +5,8 @@ import { Spinner } from './components/Feedback'
 import Layout from './components/Layout'
 import { Login, Register } from './pages/AuthPages'
 import Catalog from './pages/Catalog'
+import AdminPanel from './pages/admin/AdminPanel'
+import AdminUserDetail from './pages/admin/AdminUserDetail'
 import CourseDetail from './pages/CourseDetail'
 import Home from './pages/Home'
 import CourseEditor from './pages/instructor/CourseEditor'
@@ -31,6 +33,7 @@ function Only({ roles, children }) {
 
 const STUDENT = ['student']
 const INSTRUCTOR = ['instructor', 'admin']
+const ADMIN = ['admin']
 
 export default function App() {
   return (
@@ -54,6 +57,10 @@ export default function App() {
         <Route path="/instructor/courses/:id/students" element={<Only roles={INSTRUCTOR}><CourseStudents /></Only>} />
         <Route path="/instructor/courses/:id/lessons/:lessonId" element={<Only roles={INSTRUCTOR}><LessonEditor /></Only>} />
         <Route path="/instructor/courses/:id/lessons/:lessonId/quiz" element={<Only roles={INSTRUCTOR}><QuizBuilder /></Only>} />
+
+        {/* The Admin only */}
+        <Route path="/admin-panel" element={<Only roles={ADMIN}><AdminPanel /></Only>} />
+        <Route path="/admin-panel/users/:id" element={<Only roles={ADMIN}><AdminUserDetail /></Only>} />
 
         {/* Anything else: never a blank page */}
         <Route path="*" element={<NotFound />} />

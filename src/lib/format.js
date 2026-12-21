@@ -31,6 +31,13 @@ export function formatDate(value) {
   return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** "17 Dec 2026, 10:42" */
+export function formatDateTime(value) {
+  return new Date(value).toLocaleString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  })
+}
+
 /**
  * The best attempt for each lesson's quiz, from GET /my-attempts/.
  * Returns { lessonId: { score, total, attempts } }.
