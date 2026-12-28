@@ -1,6 +1,6 @@
 # LearnOnline: Frontend
 
-The website for LearnOnline, an online course and quiz platform. It is a **React** app built with **Vite** and styled with **Tailwind CSS**. It gets all its data from the Django REST API in the separate `backend/` repository, so the backend must be running too.
+The website for LearnOnline, an online course and quiz platform. It is a **React** app built with **Vite** and styled with **Tailwind CSS**. It gets all its data from the Django REST API in a separate repository, [learnonline-backend](https://github.com/RAK5A/learnonline-backend), so the backend must be running too.
 
 ## Tech stack
 
