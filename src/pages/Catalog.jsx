@@ -15,6 +15,17 @@ export default function Catalog() {
   const search = params.get('search') ?? ''
   const category = params.get('category') ?? ''
   const [typed, setTyped] = useState(search)
+  const [sent, setSent] = useState(search) // the last search this box put in the address
+  const [seen, setSeen] = useState(search) // the address's search when we last looked
+
+  // The address changed, and not by typing here (e.g. "Courses" in the menu): update the box
+  if (search !== seen) {
+    setSeen(search)
+    if (search !== sent) {
+      setSent(search)
+      setTyped(search)
+    }
+  }
 
   // Wait until the user stops typing for 300 ms before searching
   useEffect(() => {
@@ -22,6 +33,7 @@ export default function Catalog() {
       if (typed.trim() === search) return
       const next = new URLSearchParams(params)
       typed.trim() ? next.set('search', typed.trim()) : next.delete('search')
+      setSent(typed.trim())
       setParams(next, { replace: true })
     }, 300)
     return () => clearTimeout(timer)
@@ -49,7 +61,6 @@ export default function Catalog() {
       <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">All courses</h1>
       <p className="mt-1 text-slate-500">Every course is free. Pick one and start learning.</p>
 
-      {/* Search */}
       <div className="relative mt-6 max-w-xl">
         <svg className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
@@ -63,7 +74,6 @@ export default function Catalog() {
         />
       </div>
 
-      {/* Category filter */}
       <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={() => chooseCategory('')} className={chip(!category)}>All</button>
         {categories.data?.map((c) => (

@@ -77,8 +77,11 @@ api.interceptors.response.use(
         const access = await refreshAccessToken()
         original.headers.Authorization = `Bearer ${access}`
         return api(original)
-      } catch {
-        // refresh token expired or invalid: fall through to logging out
+      } catch (refreshError) {
+        // Only log out when the server refused the refresh token. If it is off or
+        // has a problem, the login may still be fine, so keep it.
+        const status = refreshError.response?.status
+        if (!(status >= 400 && status < 500)) return Promise.reject(refreshError)
       }
     }
     if (!tokens.access && !tokens.refresh) return Promise.reject(error)
@@ -90,14 +93,27 @@ api.interceptors.response.use(
   },
 )
 
+/**
+ * The first error message inside Django's answer, however deep it is, e.g.
+ * { questions: { 1: { text: ["Too long."] } } } -> "Too long."
+ */
+export function firstMessage(value) {
+  if (typeof value === 'string') return value
+  if (value === null || typeof value !== 'object') return undefined
+  for (const item of Object.values(value)) {
+    const message = firstMessage(item)
+    if (message) return message
+  }
+  return undefined
+}
+
 // Turn a failed request into one readable sentence for the user.
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (!error?.response) return 'Cannot reach the server. Is Django running?'
   const data = error.response.data
   if (typeof data === 'string' || !data) return fallback
   if (data.detail) return String(data.detail)
-  const first = Object.values(data)[0]
-  return Array.isArray(first) ? String(first[0]) : String(first ?? fallback)
+  return firstMessage(data) ?? fallback
 }
 
 export default api

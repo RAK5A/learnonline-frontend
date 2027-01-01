@@ -30,7 +30,7 @@ function Detail({ initial }) {
   const [dialog, setDialog] = useState(null) // { kind: 'upgrade' | 'active' | 'remove', ... }
 
   const isMe = user.id === me.id
-  const locked = isMe || user.role === 'admin' // safety rules 1 and 2 (the server checks them too)
+  const locked = isMe || user.role === 'admin' // the server checks this too
 
   async function patch(data) {
     setBusy(true)
@@ -42,7 +42,7 @@ function Detail({ initial }) {
       setDialog(null)
     } catch (err) {
       if (err.response?.status === 409 && err.response.data.needs_confirmation) {
-        // Safety rule 4: the server wants a "yes, I'm sure" first
+        // The student is enrolled in courses: the server wants a "yes, I'm sure" first
         setDialog({ kind: 'upgrade', message: err.response.data.detail })
       } else {
         setError(getErrorMessage(err))
@@ -71,7 +71,6 @@ function Detail({ initial }) {
     <div className="mx-auto max-w-5xl px-6 py-10">
       <Link to="/admin-panel?tab=users" className="text-sm text-slate-500 hover:text-blue-600">← All users</Link>
 
-      {/* Header */}
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <span className={`flex size-16 items-center justify-center rounded-2xl text-2xl font-black ${user.is_active ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'}`}>
           {user.name[0].toUpperCase()}
@@ -88,7 +87,6 @@ function Detail({ initial }) {
         </div>
       </div>
 
-      {/* Account actions */}
       <div className={`${cardClass} mt-6`}>
         <h2 className="text-lg font-bold text-slate-900">Account</h2>
         {locked ? (
@@ -120,7 +118,6 @@ function Detail({ initial }) {
         {error && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       </div>
 
-      {/* Courses they teach */}
       {user.courses.length > 0 && (
         <section className="mt-8">
           <h2 className="text-xl font-bold text-slate-900">Teaches {plural(user.courses.length, 'course')}</h2>
@@ -137,7 +134,6 @@ function Detail({ initial }) {
         </section>
       )}
 
-      {/* Enrollments */}
       <section className="mt-8">
         <h2 className="text-xl font-bold text-slate-900">Enrolled in {plural(user.enrollments.length, 'course')}</h2>
         {user.enrollments.length === 0 ? (
@@ -178,7 +174,6 @@ function Detail({ initial }) {
         )}
       </section>
 
-      {/* "Are you sure?" boxes */}
       {dialog?.kind === 'upgrade' && (
         <ConfirmDialog title="Make this student an instructor?" confirmLabel="Yes, make instructor" busy={busy}
           onConfirm={() => patch({ role: 'instructor', confirm: true })} onCancel={() => setDialog(null)}>

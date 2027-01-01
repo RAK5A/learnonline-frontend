@@ -93,7 +93,6 @@ function Overview({ pendingCount, onReview }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        {/* Per-course stats */}
         <div className={`${cardClass} overflow-x-auto p-0`}>
           <h2 className="px-6 pt-5 text-lg font-bold text-slate-900">Courses</h2>
           <table className="mt-3 w-full text-sm">
@@ -132,7 +131,6 @@ function Overview({ pendingCount, onReview }) {
           </table>
         </div>
 
-        {/* Recent sign-ups */}
         <div className={cardClass}>
           <h2 className="text-lg font-bold text-slate-900">Recent sign-ups</h2>
           <ul className="mt-3 space-y-3">

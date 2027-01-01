@@ -10,7 +10,7 @@ import { mediaUrl } from '../lib/api'
  * - remark-gfm adds tables, checklists and ~~strikethrough~~
  * - rehype-highlight colors code blocks (```python ... ```)
  * - code blocks get a language label and a Copy button
- * - pictures uploaded in the admin (/media/...) load from the Django server
+ * - uploaded pictures (/media/...) load from the Django server
  */
 export default function Markdown({ children }) {
   return (

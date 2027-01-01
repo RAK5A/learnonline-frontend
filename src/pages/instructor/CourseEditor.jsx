@@ -15,7 +15,7 @@ import {
 } from '../../lib/ui'
 import useFetch from '../../lib/useFetch'
 
-/** /instructor/courses/:id: details, cover, publish switch, units and lessons. */
+/** /instructor/courses/:id: details, cover, review status, units and lessons. */
 export default function CourseEditor() {
   const { id } = useParams()
   const course = useFetch(`/instructor/courses/${id}/`)

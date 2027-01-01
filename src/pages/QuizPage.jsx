@@ -24,14 +24,15 @@ export default function QuizPage() {
       </div>
     )
   }
-  return <Quiz key={quiz.id} quiz={quiz} courseId={courseId} lessonId={lessonId} backUrl={backUrl} />
+  return <Quiz key={quiz.id} quiz={quiz} courseId={courseId} lessonId={lessonId} backUrl={backUrl} onReload={reload} />
 }
 
-function Quiz({ quiz, courseId, lessonId, backUrl }) {
+function Quiz({ quiz, courseId, lessonId, backUrl, onReload }) {
   const [answers, setAnswers] = useState({}) // { questionId: choiceId }
   const [result, setResult] = useState(null) // { score, total } after submitting
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [outdated, setOutdated] = useState(false) // the instructor saved the quiz in the meantime
 
   const total = quiz.questions.length
   const answered = Object.keys(answers).length
@@ -45,6 +46,7 @@ function Quiz({ quiz, courseId, lessonId, backUrl }) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(getErrorMessage(err))
+      setOutdated(Boolean(err.response?.data?.quiz_changed))
     } finally {
       setBusy(false)
     }
@@ -121,11 +123,11 @@ function Quiz({ quiz, courseId, lessonId, backUrl }) {
                 <ProgressBar value={percent(answered, total)} />
               </div>
               <button
-                onClick={submit}
+                onClick={outdated ? onReload : submit}
                 disabled={busy || answered < total}
                 className="rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-600/25 hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {busy ? 'Checking…' : 'Submit'}
+                {busy ? 'Checking…' : outdated ? 'Load new questions' : 'Submit'}
               </button>
             </div>
             {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
@@ -149,7 +151,6 @@ function Result({ result, quiz, backUrl, onRetake }) {
       <div className="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-200">
         <p className="text-sm font-semibold uppercase tracking-wider text-violet-600">{quiz.title}</p>
 
-        {/* A ring that fills up to the score */}
         <div className="relative mx-auto mt-6 size-40">
           <svg className="size-full -rotate-90" viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-slate-100" />

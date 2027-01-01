@@ -16,20 +16,18 @@ function navClass({ isActive }) {
 }
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false) // mobile menu
 
-  // The links change with the role
   const links = [{ to: '/courses', label: 'Courses' }]
   if (user?.role === 'student') links.push({ to: '/my-learning', label: 'My learning' })
   if (user?.role === 'instructor' || user?.role === 'admin') links.push({ to: '/instructor', label: 'Instructor' })
   if (user?.role === 'admin') links.push({ to: '/admin-panel', label: 'Admin panel' })
 
   function handleLogout() {
-    logout()
     setOpen(false)
-    navigate('/')
+    navigate('/logout') // logs out, then goes home (see Logout.jsx)
   }
 
   return (
@@ -44,7 +42,6 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop links */}
         <div className="ml-4 hidden items-center gap-1 md:flex">
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} className={navClass}>{link.label}</NavLink>
@@ -81,7 +78,6 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
         <button
           onClick={() => setOpen(!open)}
           className="ml-auto rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
@@ -94,7 +90,6 @@ export default function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile menu */}
       {open && (
         <div className="space-y-1 border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           {links.map((link) => (

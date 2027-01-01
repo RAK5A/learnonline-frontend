@@ -51,7 +51,6 @@ function Player({ course, best }) {
   const completedCount = lessons.filter(isDone).length
   const progress = percent(completedCount, lessons.length)
 
-  // ----- Which unit is on the page -----
   const lessonParam = Number(searchParams.get('lesson')) || null
   const unitParam = Number(searchParams.get('unit')) || null
   const firstUnfinished = lessons.find((l) => !l.completed) // from the server, so it doesn't jump while you tick
@@ -67,7 +66,6 @@ function Player({ course, best }) {
   const resumeId = !lessonParam && !unitParam && course.completed_count > 0 ? firstUnfinished?.id : null
   const scrollTarget = lessonParam ?? resumeId
 
-  // ----- Scrolling -----
   useEffect(() => {
     if (scrollTarget) {
       document.getElementById(`lesson-${scrollTarget}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -107,7 +105,6 @@ function Player({ course, best }) {
     setSearchParams({ unit: index + 1 }, { replace: true })
   }
 
-  // ----- Mark complete / undo -----
   async function toggleComplete(lesson) {
     const nowDone = !isDone(lesson)
     const url = `/courses/${course.id}/lessons/${lesson.id}/complete/`
@@ -130,7 +127,6 @@ function Player({ course, best }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Course header with overall progress */}
       <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
@@ -200,7 +196,6 @@ function Player({ course, best }) {
                 )}
               </div>
 
-              {/* Previous / next unit */}
               <div className="mt-10 grid gap-3 sm:grid-cols-2">
                 {unitIndex > 0 ? (
                   <button onClick={() => goToUnit(unitIndex - 1)} className="rounded-xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 hover:ring-blue-300">

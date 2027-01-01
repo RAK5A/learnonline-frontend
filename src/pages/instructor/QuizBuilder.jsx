@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { ErrorBox, Spinner } from '../../components/Feedback'
 import { ArrowDownIcon, ArrowUpIcon, ImageIcon, PlusIcon, QuizIcon, TrashIcon } from '../../components/Icons'
-import api, { getErrorMessage, mediaUrl } from '../../lib/api'
+import UnsavedWarning from '../../components/UnsavedWarning'
+import api, { firstMessage, getErrorMessage, mediaUrl } from '../../lib/api'
 import { plural } from '../../lib/format'
 import { cardClass, dangerButton, iconButton, inputClass, labelClass, primaryButton, secondaryButton } from '../../lib/ui'
 import useFetch from '../../lib/useFetch'
@@ -76,7 +77,8 @@ export default function QuizBuilder() {
 function Builder({ url, courseId, lesson, initialQuiz }) {
   const startDraft = initialQuiz ? toDraft(initialQuiz) : { title: `${lesson.title} quiz`, questions: [newQuestion()] }
   const [draft, setDraft] = useState(startDraft)
-  const [savedJson, setSavedJson] = useState(initialQuiz ? JSON.stringify(toPayload(startDraft)) : null)
+  // The quiz as it was last saved (or the empty form, for a new quiz)
+  const [savedJson, setSavedJson] = useState(JSON.stringify(toPayload(startDraft)))
   const [exists, setExists] = useState(Boolean(initialQuiz))
   const [problems, setProblems] = useState({})
   const [busy, setBusy] = useState(false)
@@ -85,7 +87,6 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
 
   const dirty = JSON.stringify(toPayload(draft)) !== savedJson
 
-  // ----- Editing helpers -----
   const setQuestion = (key, change) =>
     setDraft((d) => ({ ...d, questions: d.questions.map((q) => (q.key === key ? { ...q, ...change } : q)) }))
   const setChoices = (q, choices) => setQuestion(q.key, { choices })
@@ -96,7 +97,6 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
     setDraft({ ...draft, questions })
   }
 
-  // ----- Saving -----
   async function save() {
     const found = findProblems(draft)
     setProblems(found)
@@ -114,7 +114,14 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
       setExists(true)
       setMessage({ ok: true, text: 'Quiz saved.' })
     } catch (err) {
-      setMessage({ ok: false, text: getErrorMessage(err) })
+      // If the server refused some questions, show its message on those questions
+      const refused = {}
+      draft.questions.forEach((q, i) => {
+        const text = firstMessage(err.response?.data?.questions?.[i])
+        if (text) refused[q.key] = text
+      })
+      setProblems(refused)
+      setMessage({ ok: false, text: Object.keys(refused).length ? 'Fix the questions marked in red first.' : getErrorMessage(err) })
     } finally {
       setBusy(false)
     }
@@ -126,7 +133,7 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
       await api.delete(url)
       const empty = { title: `${lesson.title} quiz`, questions: [newQuestion()] }
       setDraft(empty)
-      setSavedJson(null)
+      setSavedJson(JSON.stringify(toPayload(empty)))
       setExists(false)
       setConfirmDelete(false)
       setMessage({ ok: true, text: 'Quiz deleted.' })
@@ -137,7 +144,7 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
     }
   }
 
-  // ----- Question pictures (saved straight away, separately from the quiz) -----
+  // Question pictures are saved straight away, separately from the quiz
   async function uploadImage(q, file) {
     const data = new FormData()
     data.append('image', file)
@@ -160,6 +167,7 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
+      <UnsavedWarning when={dirty} />
       <Link to={`/instructor/courses/${courseId}`} className="text-sm text-slate-500 hover:text-blue-600">← Back to the course</Link>
 
       <div className="mt-3 rounded-2xl bg-linear-to-br from-violet-600 to-indigo-700 p-6 text-white shadow-lg">
@@ -201,7 +209,6 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
             <label className="sr-only" htmlFor={`q-${q.key}`}>Question text</label>
             <input id={`q-${q.key}`} className={`${inputClass} mt-2`} value={q.text} onChange={(e) => setQuestion(q.key, { text: e.target.value })} placeholder="e.g. Which part is the brain of the computer?" />
 
-            {/* Picture */}
             <div className="mt-3">
               {q.image ? (
                 <div className="flex items-end gap-3">
@@ -265,7 +272,7 @@ function Builder({ url, courseId, lesson, initialQuiz }) {
       </button>
 
       <div className="sticky bottom-4 mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white/90 p-4 shadow-xl ring-1 ring-slate-200 backdrop-blur">
-        <button onClick={save} disabled={busy || !dirty} className={primaryButton}>{busy ? 'Saving…' : exists ? 'Save changes' : 'Create quiz'}</button>
+        <button onClick={save} disabled={busy || (exists && !dirty)} className={primaryButton}>{busy ? 'Saving…' : exists ? 'Save changes' : 'Create quiz'}</button>
         {dirty && <span className="text-sm font-medium text-amber-600">Unsaved changes</span>}
         {message && <span className={`text-sm ${message.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{message.text}</span>}
         {exists && (

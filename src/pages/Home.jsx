@@ -19,7 +19,6 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero */}
       <section className="relative overflow-hidden bg-linear-to-br from-blue-700 via-blue-600 to-violet-700 text-white">
         <div className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-32 left-1/3 size-96 rounded-full bg-violet-400/20 blur-3xl" />
@@ -50,7 +49,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
       <section className="mx-auto -mt-10 grid max-w-6xl gap-4 px-6 sm:grid-cols-3">
         {FEATURES.map((f) => (
           <div key={f.title} className="relative rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
@@ -63,7 +61,6 @@ export default function Home() {
         ))}
       </section>
 
-      {/* Categories */}
       {categories.data?.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 pt-16">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Explore by topic</h2>
@@ -93,7 +90,6 @@ export default function Home() {
         </section>
       )}
 
-      {/* Newest courses */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex items-end justify-between">
           <div>

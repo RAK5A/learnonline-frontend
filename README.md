@@ -87,6 +87,7 @@ The navbar changes with the user's role. Pages the user isn't allowed to open se
 | `/courses` | Catalog with search and category filter |
 | `/courses/:id` | Course page: description, curriculum, instructor, Enroll button |
 | `/login`, `/register` | Log in, or sign up as a student. Clicking Enroll while logged out comes back to the same course after login. |
+| `/logout` | Logs out and goes to the home page (the "Log out" button opens this) |
 
 **Students**
 
@@ -134,9 +135,9 @@ frontend/
     │   ├── useFetch.js      small hook for loading data
     │   ├── format.js        dates, percentages, plurals, scores
     │   └── ui.js            shared Tailwind class names (buttons, inputs, cards)
-    ├── components/          Navbar, CourseCard, CourseCover, Markdown, Icons, ConfirmDialog, ...
+    ├── components/          Navbar, CourseCard, CourseCover, Markdown, Icons, ConfirmDialog, UnsavedWarning, ...
     └── pages/
-        ├── Home, Catalog, CourseDetail, AuthPages, NotFound
+        ├── Home, Catalog, CourseDetail, AuthPages, Logout, NotFound
         ├── MyLearning, CoursePlayer, QuizPage
         ├── instructor/      dashboard, course editor, lesson editor, quiz builder, students
         └── admin/           admin panel and its tabs
@@ -147,7 +148,8 @@ frontend/
 1. The login page sends the username and password to `POST /api/auth/login/` and saves both tokens in the browser's `localStorage`.
 2. It then calls `GET /api/me/` to learn the role, and opens that role's home page.
 3. `api.js` adds the access token to every request (except the `/auth/` addresses). When the token expires, it fetches a new one with the refresh token and repeats the request, so the user stays logged in.
-4. Logging out deletes the tokens.
+4. If the backend doesn't answer, the login is kept and the page tries again every few seconds.
+5. Logging out deletes the tokens.
 
 The page guards in `App.jsx` only decide what to show. The real permission checks happen in the backend.
 

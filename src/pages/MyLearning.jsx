@@ -29,7 +29,6 @@ export default function MyLearning() {
       <h1 className="text-3xl font-extrabold text-slate-900">My learning</h1>
       <p className="mt-1 text-slate-500">Welcome back, {user.first_name || user.username}. Pick up where you left off.</p>
 
-      {/* Stats */}
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat icon={BookIcon} color="bg-blue-50 text-blue-700" label="Courses" value={myCourses.length} />
         <Stat icon={CheckCircleIcon} color="bg-emerald-50 text-emerald-700" label="Lessons completed" value={lessonsDone} />
@@ -37,7 +36,6 @@ export default function MyLearning() {
         <Stat icon={TrophyIcon} color="bg-amber-50 text-amber-700" label="Average best score" value={averageBest === null ? '-' : `${averageBest}%`} />
       </div>
 
-      {/* Courses */}
       <h2 className="mt-12 text-xl font-bold text-slate-900">My courses</h2>
       {myCourses.length === 0 ? (
         <div className="mt-4">
@@ -51,7 +49,6 @@ export default function MyLearning() {
         </div>
       )}
 
-      {/* Quiz results */}
       <h2 className="mt-12 text-xl font-bold text-slate-900">Recent quiz results</h2>
       {attempts.error && <ErrorBox message={attempts.error} onRetry={attempts.reload} />}
       {!attempts.error && myAttempts.length === 0 && (

@@ -84,7 +84,6 @@ export default function AdminCourses({ onChanged }) {
                     </p>
                   </div>
 
-                  {/* Owner: give the course to another instructor */}
                   <label className="text-sm text-slate-500">
                     <span className="sr-only">Instructor</span>
                     <select

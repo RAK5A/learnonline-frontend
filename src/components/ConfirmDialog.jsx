@@ -4,8 +4,7 @@ import { useEffect } from 'react'
  * An "Are you sure?" box shown on top of the page, for actions that can't be undone.
  *   {toDelete && <ConfirmDialog title="Delete unit?" ... onConfirm={...} onCancel={() => setToDelete(null)} />}
  */
-export default function ConfirmDialog({ title, children, confirmLabel = 'Delete', busy = false, onConfirm, onCancel }) {
-  // The Escape key closes it, like any dialog
+export default function ConfirmDialog({ title, children, confirmLabel = 'Delete', cancelLabel = 'Cancel', busy = false, onConfirm, onCancel }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onCancel() }
     window.addEventListener('keydown', onKey)
@@ -24,7 +23,7 @@ export default function ConfirmDialog({ title, children, confirmLabel = 'Delete'
         <div className="mt-2 text-sm text-slate-600">{children}</div>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onCancel} className="rounded-xl px-4 py-2.5 font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
-            Cancel
+            {cancelLabel}
           </button>
           <button onClick={onConfirm} disabled={busy} className="rounded-xl bg-rose-600 px-4 py-2.5 font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
             {busy ? 'Working…' : confirmLabel}

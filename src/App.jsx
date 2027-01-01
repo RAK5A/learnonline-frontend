@@ -9,6 +9,7 @@ import AdminPanel from './pages/admin/AdminPanel'
 import AdminUserDetail from './pages/admin/AdminUserDetail'
 import CourseDetail from './pages/CourseDetail'
 import Home from './pages/Home'
+import Logout from './pages/Logout'
 import CourseEditor from './pages/instructor/CourseEditor'
 import CourseStudents from './pages/instructor/CourseStudents'
 import InstructorDashboard from './pages/instructor/InstructorDashboard'
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="/courses/:id" element={<CourseDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/logout" element={<Logout />} />
 
         {/* Students */}
         <Route path="/my-learning" element={<Only roles={STUDENT}><MyLearning /></Only>} />

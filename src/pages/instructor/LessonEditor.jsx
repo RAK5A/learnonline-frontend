@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { ErrorBox, Spinner } from '../../components/Feedback'
 import { ImageIcon, PlusIcon, QuizIcon, TrashIcon } from '../../components/Icons'
 import Markdown from '../../components/Markdown'
+import UnsavedWarning from '../../components/UnsavedWarning'
 import api, { getErrorMessage, mediaUrl } from '../../lib/api'
 import { cardClass, groupCurriculum, inputClass, labelClass, primaryButton, secondaryButton } from '../../lib/ui'
 import useFetch from '../../lib/useFetch'
@@ -30,14 +31,6 @@ function Editor({ courseId, initial, units }) {
 
   const dirty = form.title !== saved.title || (form.unit || null) !== saved.unit || form.content !== saved.content
   const base = `/instructor/courses/${courseId}/lessons/${initial.id}/`
-
-  // Warn before closing or refreshing the tab with unsaved work
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (e) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
 
   async function save(e) {
     e?.preventDefault()
@@ -66,6 +59,7 @@ function Editor({ courseId, initial, units }) {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
+      <UnsavedWarning when={dirty} />
       <Link to={`/instructor/courses/${courseId}`} className="text-sm text-slate-500 hover:text-blue-600">← Back to the course</Link>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-3xl font-extrabold text-slate-900">Edit lesson</h1>

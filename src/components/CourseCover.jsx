@@ -28,7 +28,6 @@ export default function CourseCover({ course, size = 'md' }) {
         <img src={mediaUrl(course.cover_image)} alt={course.title} className="absolute inset-0 size-full object-cover" />
       ) : (
         <>
-          {/* Decorative circles */}
           <div className="absolute -right-8 -top-8 size-32 rounded-full bg-white/15" />
           <div className="absolute -bottom-10 -left-6 size-28 rounded-full bg-white/10" />
           <span className="absolute inset-0 flex items-center justify-center font-black text-white/90 drop-shadow-sm">
